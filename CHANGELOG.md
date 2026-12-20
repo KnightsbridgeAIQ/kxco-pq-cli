@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.3 (2026-12-20)
+
+Dependencies. No source file changed and the API is the same.
+
+- `kxco-pq-attest` dependency floor moves from `^2.3.0` to `^2.3.1`.
+- `kxco-post-quantum` development dependency floor moves from `^1.13.0` to `^1.15.0`. The peer dependency floor stays at `^1.13.0`.
+- Development dependency fast-check 4.11.0 to 4.11.1.
+
 ## 2.4.2 (2026-10-29)
 
 Dependencies. No source file changed and the API is the same.
