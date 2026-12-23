@@ -9,6 +9,7 @@
 [![Socket](https://socket.dev/api/badge/npm/package/kxco-pq-cli)](https://socket.dev/npm/package/kxco-pq-cli)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
 [![node](https://img.shields.io/node/v/kxco-pq-cli.svg)](https://nodejs.org)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18604/badge)](https://www.bestpractices.dev/projects/18604)
 
 CLI for KXCO post-quantum institution key management. Generates ML-DSA-87 and ML-DSA-65 keypairs, rotates institution keys with optional on-chain anchoring, signs files and verifies signatures, all without writing any code.
 
