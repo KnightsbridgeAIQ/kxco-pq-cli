@@ -20,7 +20,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { mlDsa, mlDsa87, fingerprint } from 'kxco-post-quantum'
 
 import { canonicalize } from '../src/jcs.js'
@@ -67,8 +67,8 @@ const info = fc.string({ minLength: 1, maxLength: 40, unit: 'grapheme' }).filter
 const OLD = mlDsa.keypairFromMaster(new Uint8Array(32).fill(3), 'kxco-pq-cli-property-tests-old')
 const NEW = mlDsa.keypairFromMaster(new Uint8Array(32).fill(4), 'kxco-pq-cli-property-tests-new')
 
-test('the harness fails a property that is false', () => {
-  assert.throws(() => fc.assert(fc.property(fc.integer(), (n) => n + 1 === n), { numRuns: 10 }))
+test('the harness fails a property that is false', async () => {
+  await assert.rejects(fc.assert(fc.property(fc.integer(), (n) => n + 1 === n), { numRuns: 10 }))
 })
 
 test('keygen: the same master and info always write the same keypair, the one kxco-post-quantum derives', async () => {
@@ -188,8 +188,8 @@ function keyCount(v) {
   return 0
 }
 
-test('JCS: the canonical form ignores key order, is idempotent, keeps every member, and sorts keys at every depth', () => {
-  fc.assert(fc.property(json, (value) => {
+test('JCS: the canonical form ignores key order, is idempotent, keeps every member, and sorts keys at every depth', async () => {
+  await fc.assert(fc.property(json, (value) => {
     const c = canonicalize(value)
     const back = JSON.parse(c)
     const orders = keyOrders(c)
@@ -201,12 +201,12 @@ test('JCS: the canonical form ignores key order, is idempotent, keeps every memb
   }), { numRuns: 500 })
 })
 
-test('JCS: a non-integer or non-finite number anywhere is refused with a TypeError', () => {
+test('JCS: a non-integer or non-finite number anywhere is refused with a TypeError', async () => {
   const bad = fc.oneof(
     fc.double({ noNaN: true, noDefaultInfinity: true }).filter((x) => !Number.isInteger(x)),
     fc.constantFrom(NaN, Infinity, -Infinity),
   )
-  fc.assert(fc.property(json, bad, fc.nat(), (value, number, at) => {
+  await fc.assert(fc.property(json, bad, fc.nat(), (value, number, at) => {
     // Put the number somewhere inside the value: into any array or object in
     // it, or beside it in the wrapper at the top.
     const holder = [value]
@@ -236,8 +236,8 @@ function manifestFor(iss, at) {
   })
 }
 
-test('rotation manifest: build then verify round-trips, including through JSON, and only under the outgoing key', () => {
-  fc.assert(fc.property(issuer, effectiveAt, (iss, at) => {
+test('rotation manifest: build then verify round-trips, including through JSON, and only under the outgoing key', async () => {
+  await fc.assert(fc.property(issuer, effectiveAt, (iss, at) => {
     const m = manifestFor(iss, at)
     return verifyRotationManifest(m, OLD.publicKey).ok === true &&
       verifyRotationManifest(JSON.parse(JSON.stringify(m)), hex(OLD.publicKey)).ok === true &&
@@ -246,7 +246,7 @@ test('rotation manifest: build then verify round-trips, including through JSON, 
   }), SIGNING_RUNS)
 })
 
-test('rotation manifest: any changed or added field is refused', () => {
+test('rotation manifest: any changed or added field is refused', async () => {
   // Every kind of change is tried on every generated manifest.
   const FIELDS = [
     'issuer', 'newKid', 'newPublicKey', 'effectiveAt', 'version', 'manifestType',
@@ -258,7 +258,7 @@ test('rotation manifest: any changed or added field is refused', () => {
     at: fc.nat(),
     bit: fc.nat(7),
   })
-  fc.assert(fc.property(issuer, effectiveAt, change, (iss, at, { text, name, at: pos, bit }) => {
+  await fc.assert(fc.property(issuer, effectiveAt, change, (iss, at, { text, name, at: pos, bit }) => {
     const signed = JSON.stringify(manifestFor(iss, at))
     const flip = (h) => {
       const b = Buffer.from(h, 'hex')
